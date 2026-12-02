@@ -11,8 +11,9 @@ export type WatchRow = Chat & {
   level: Level
 }
 
-/** The settings, checked: percentages of each chat's window, and optional token caps (0: off). */
-export type Limits = { softPercent: number; hardPercent: number; softTokens: number; hardTokens: number }
+/** The settings, checked. `by`: percent of each chat's window (a token setting above 0 also caps it,
+ *  the 0.2.0 rule), or a fixed token count for every chat. */
+export type Limits = { by: 'percent' | 'tokens'; softPercent: number; hardPercent: number; softTokens: number; hardTokens: number }
 
 export type Watch = {
   generated_at: number
@@ -24,6 +25,8 @@ export type Watch = {
   schema_problem?: string | null
   /** The settings could not be read; the defaults are in use. */
   settings_error?: string | null
+  /** Limit settings that were out of range or contradictory, each naming the setting; defaults are in use. */
+  limit_problems?: string[]
   limits: Limits
   rows: WatchRow[]
 }

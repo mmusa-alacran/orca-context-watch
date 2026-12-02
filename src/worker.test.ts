@@ -81,6 +81,7 @@ test('settings that cannot be read: the defaults, one clear line, no crash', asy
   const got = await createWatcher(orca, () => report([chatAt(760_000)])).refresh()
   assert.equal(got.error, null)
   assert.deepEqual(got.limits, DEFAULT_LIMITS)
+  assert.deepEqual(got.limit_problems, [])
   assert.match(got.settings_error ?? '', /^The plugin's settings could not be read \(.*settings store busy.*\); using the defaults\.$/)
   assert.equal(got.rows[0].level, 'warn', 'the reading still happens with the default limits')
   await worker.deactivate()
@@ -91,5 +92,14 @@ test('no database yet: no error, a quiet note', async () => {
   const got: Watch = await watcher.refresh()
   assert.equal(got.error, null)
   assert.match(got.note ?? '', /not saved a chat/)
+  await worker.deactivate()
+})
+
+test('bad limit settings: the reading still happens, each problem named once with what is used instead', async () => {
+  const { worker, watcher } = await start(() => report([chatAt(810_000)]), { softPercent: 90, hardPercent: 80, softTokens: -1 })
+  const got = await watcher.refresh()
+  assert.equal(got.error, null)
+  assert.deepEqual([got.rows[0].soft, got.rows[0].hard, got.rows[0].level], [800_000, 800_000, 'over'], 'soft lowered to the hard 80 %')
+  assert.deepEqual(got.limit_problems?.map((m) => m.split(/ is| \d/)[0]), ['Soft limit (tokens)', 'Soft limit (%)'])
   await worker.deactivate()
 })

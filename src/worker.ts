@@ -29,17 +29,17 @@ export function createWatcher(orca: OrcaWorkerApi, read: Read = readOrca) {
     } catch (err) {
       settingsError = `The plugin's settings could not be read (${String((err as Error).message).split('\n')[0]}); using the defaults.`
     }
-    const limits = readLimits(settings)
+    const { limits, problems } = readLimits(settings)
     let watch: Watch
     try {
       const report = read()
       watch = {
         generated_at: Date.now(), error: null, limits, rows: toRows(report.chats, limits),
-        schema_problem: report.schema_problem, settings_error: settingsError,
+        schema_problem: report.schema_problem, settings_error: settingsError, limit_problems: problems,
         note: report.db === null ? 'Orca has not saved a chat on this computer yet.' : null
       }
     } catch (err) {
-      watch = { generated_at: Date.now(), error: `Orca's chat database could not be read: ${String((err as Error).message).split('\n')[0]}`, settings_error: settingsError, limits, rows: [] }
+      watch = { generated_at: Date.now(), error: `Orca's chat database could not be read: ${String((err as Error).message).split('\n')[0]}`, settings_error: settingsError, limit_problems: problems, limits, rows: [] }
     }
     latest = watch
     orca.panels.post('watch.changed', watch)

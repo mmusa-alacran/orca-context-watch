@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "context-watch",
   "name": "Context Watch",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Reads Orca's chat database on this computer, read-only, to show how much of its context window each open agent chat uses, against a soft and a hard limit you set.",
   "license": "MIT",
   "repository": "https://github.com/mmusa-alacran/orca-context-watch",
@@ -36,40 +36,52 @@
     ],
     "settings": [
       {
+        "key": "limitBy",
+        "title": "Limits set by",
+        "type": "string",
+        "enum": ["percent", "tokens"],
+        "enumLabels": [
+          "Percent of the window (a token limit above 0 also caps it)",
+          "Token count"
+        ],
+        "default": "percent",
+        "description": "Percent: each chat's limits follow its own model's window; a token limit above 0 also caps them, so the lower of the two applies (the 0.2.0 rule). Token count: the same token limits for every chat, whatever its window."
+      },
+      {
         "key": "softPercent",
-        "title": "Soft limit (% of the window)",
+        "title": "Soft limit (%)",
         "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "default": 70,
-        "description": "A chat past this share of its model's context window is marked and, once, notified."
+        "description": "Share of a chat's window. Used by Percent. Above the hard limit, the hard limit is used for both."
       },
       {
         "key": "hardPercent",
-        "title": "Hard limit (% of the window)",
+        "title": "Hard limit (%)",
         "type": "integer",
         "minimum": 1,
         "maximum": 100,
         "default": 85,
-        "description": "A chat past this share of its window is marked in red."
+        "description": "Share of a chat's window. Used by Percent."
       },
       {
         "key": "softTokens",
-        "title": "Soft limit cap (tokens)",
+        "title": "Soft limit (tokens)",
         "type": "integer",
         "minimum": 0,
         "maximum": 100000000,
         "default": 0,
-        "description": "If set, the soft limit is never above this many tokens. 0: no cap."
+        "description": "Under Token count, the soft limit itself (0 means 140000, held at or below the hard limit). Under Percent, 0 means no cap and a value above 0 caps the percent limit. Above the hard limit, the hard limit is used for both."
       },
       {
         "key": "hardTokens",
-        "title": "Hard limit cap (tokens)",
+        "title": "Hard limit (tokens)",
         "type": "integer",
         "minimum": 0,
         "maximum": 100000000,
         "default": 0,
-        "description": "If set, the hard limit is never above this many tokens. 0: no cap."
+        "description": "Under Token count, the hard limit itself (0 means 170000). Under Percent, 0 means no cap and a value above 0 caps the percent limit."
       },
       {
         "key": "notify",

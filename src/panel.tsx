@@ -15,7 +15,7 @@ import {
   Text,
   type PanelContext
 } from 'orca'
-import { displayName, fmtAge, fmtTokens, levelWord, markSegments, usedPercent, type Segment } from './logic'
+import { aboveWindow, displayName, fmtAge, fmtTokens, levelWord, markSegments, ruleText, usedPercent, type Segment } from './logic'
 import type { Watch, WatchRow } from './protocol'
 
 const watch = atom<Watch | null>(null)
@@ -47,7 +47,8 @@ function Bar({ row }: { row: WatchRow }) {
 
 /** The bar's text alternative: what a sighted reader gets from the fill and the two marks. */
 export function barLabel(row: WatchRow): string {
-  const marks = row.hard ? `; soft limit ${fmtTokens(row.soft)}, hard limit ${fmtTokens(row.hard)}` : '; no limits'
+  const above = aboveWindow(row)
+  const marks = row.hard ? `; soft limit ${fmtTokens(row.soft)}, hard limit ${fmtTokens(row.hard)}${above ? ` (${above})` : ''}` : '; no limits'
   return `${displayName(row)}: ${fmtTokens(row.used_tokens)} of ${fmtTokens(row.window_tokens)} tokens, ${usedPercent(row)}% of the window${marks}`
 }
 
@@ -60,7 +61,8 @@ function detail(row: WatchRow): string {
   const model = row.agent && row.model?.startsWith(`${row.agent}-`) ? row.model.slice(row.agent.length + 1) : row.model
   const who = [levelWord(row), row.agent, model].filter(Boolean).join(' · ')
   if (row.used_tokens === null) return `${who} · unknown: ${row.reason ?? 'no reason given'}`
-  return `${who} · ${row.status} ${fmtAge(row.age_seconds)}`
+  const above = aboveWindow(row)
+  return `${who} · ${row.status} ${fmtAge(row.age_seconds)}${above ? ` · ${above}` : ''}`
 }
 
 function ChatRow({ row }: { row: WatchRow }) {
@@ -87,9 +89,8 @@ function ChatRow({ row }: { row: WatchRow }) {
 
 function summary(w: Watch): string {
   const l = w.limits
-  const cap = (n: number) => (n ? ` (at most ${fmtTokens(n)})` : '')
   const chats = w.rows.length === 1 ? '1 chat' : `${w.rows.length} chats`
-  return `${chats} · soft ${l.softPercent}%${cap(l.softTokens)} · hard ${l.hardPercent}%${cap(l.hardTokens)} of each window`
+  return `${chats} · ${ruleText(l)}`
 }
 
 export default function Panel() {
@@ -101,6 +102,7 @@ export default function Panel() {
     <Stack gap="sm">
       {w.error ? <Callout tone="danger" title="Nothing could be read">{w.error}</Callout> : null}
       {w.settings_error ? <Callout tone="warning" title="Settings not read">{w.settings_error}</Callout> : null}
+      {w.limit_problems?.length ? <Callout tone="warning" title="Limit settings not usable">{w.limit_problems.join(' ')}</Callout> : null}
       {w.schema_problem ? <Callout tone="warning" title="Orca's database changed">{`This version of Context Watch cannot read it (${w.schema_problem}). An update of the plugin may be needed.`}</Callout> : null}
       <Text size="xs" muted>{summary(w)}</Text>
       {w.rows.length === 0 && !w.error && !w.schema_problem ? (
