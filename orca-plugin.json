@@ -1,0 +1,88 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "context-watch",
+  "name": "Context Watch",
+  "version": "0.2.0",
+  "description": "Reads Orca's chat database on this computer, read-only, to show how much of its context window each open agent chat uses, against a soft and a hard limit you set.",
+  "license": "MIT",
+  "repository": "https://github.com/mmusa-alacran/orca-context-watch",
+  "engines": {
+    "orca": ">=1.4.280"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "context-watch",
+        "title": "Context Watch",
+        "icon": "gauge",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "worst",
+        "text": "Context",
+        "icon": "gauge",
+        "tooltip": "Context Watch: the chat nearest its limit"
+      }
+    ],
+    "events": [
+      { "on": "agent.status.changed" }
+    ],
+    "settings": [
+      {
+        "key": "softPercent",
+        "title": "Soft limit (% of the window)",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 70,
+        "description": "A chat past this share of its model's context window is marked and, once, notified."
+      },
+      {
+        "key": "hardPercent",
+        "title": "Hard limit (% of the window)",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 85,
+        "description": "A chat past this share of its window is marked in red."
+      },
+      {
+        "key": "softTokens",
+        "title": "Soft limit cap (tokens)",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100000000,
+        "default": 0,
+        "description": "If set, the soft limit is never above this many tokens. 0: no cap."
+      },
+      {
+        "key": "hardTokens",
+        "title": "Hard limit cap (tokens)",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100000000,
+        "default": 0,
+        "description": "If set, the hard limit is never above this many tokens. 0: no cap."
+      },
+      {
+        "key": "notify",
+        "title": "Notify at the soft limit",
+        "type": "boolean",
+        "default": true,
+        "description": "One desktop notification when a chat passes its soft limit; again only after it drops below."
+      }
+    ]
+  },
+  "capabilities": [
+    { "kind": "settings:own" },
+    { "kind": "notifications:show" },
+    { "kind": "agent:read" }
+  ]
+}
